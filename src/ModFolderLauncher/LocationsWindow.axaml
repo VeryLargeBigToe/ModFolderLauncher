@@ -1,0 +1,28 @@
+<Window xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        x:Class="ModFolderLauncher.LocationsWindow"
+        Title="Where are your mod folders?"
+        Width="680" Height="520"
+        MinWidth="520" MinHeight="440"
+        WindowStartupLocation="CenterOwner"
+        CanResize="True"
+        Background="{StaticResource BgBrush}">
+  <Grid Margin="20" RowDefinitions="Auto,Auto,*,Auto,Auto">
+    <TextBlock Text="Choose your mod folder locations" FontSize="18" FontWeight="SemiBold" Margin="0,0,0,6"/>
+    <TextBlock Grid.Row="1" Classes="muted" TextWrapping="Wrap" Margin="0,0,0,12"
+               Text="Add one or more folders. A parent folder that contains many packs is the usual choice, for example a folder of pack folders. You can also add a pack folder itself when the jars are in that folder. Every pack from every location is shown together. There is no limit, and they can be on any drive."/>
+    <ListBox Name="LocationList" Grid.Row="2" SelectionMode="Multiple"/>
+    <TextBlock Name="StatusText" Grid.Row="3" TextWrapping="Wrap" Margin="0,10"
+               Text="No locations yet. Add folders, then scan."/>
+    <Grid Grid.Row="4" ColumnDefinitions="Auto,*,Auto">
+      <StackPanel Orientation="Horizontal">
+        <Button Content="Add folders" Classes="quiet" Margin="0,0,8,0" Click="Add_Click"/>
+        <Button Content="Remove" Classes="quiet" Click="Remove_Click"/>
+      </StackPanel>
+      <StackPanel Grid.Column="2" Orientation="Horizontal">
+        <Button Content="Not now" Classes="quiet" Margin="0,0,8,0" Click="Cancel_Click"/>
+        <Button Content="Scan these folders" Classes="primary" Click="Scan_Click"/>
+      </StackPanel>
+    </Grid>
+  </Grid>
+</Window>

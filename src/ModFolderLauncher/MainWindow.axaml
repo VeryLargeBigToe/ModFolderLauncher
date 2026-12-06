@@ -1,0 +1,129 @@
+<Window xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:local="using:ModFolderLauncher"
+        x:Class="ModFolderLauncher.MainWindow"
+        Title="ModFolderLauncher"
+        Width="1180" Height="820"
+        MinWidth="960" MinHeight="700"
+        WindowStartupLocation="CenterScreen"
+        Background="{StaticResource BgBrush}">
+  <Grid Margin="22" RowDefinitions="Auto,Auto,Auto,*,Auto">
+    <Grid ColumnDefinitions="Auto,*" Margin="0,0,0,18">
+      <Border Width="42" Height="42" CornerRadius="10" Background="#243528" Margin="0,0,14,0">
+        <TextBlock Text="M" FontSize="20" FontWeight="SemiBold" Classes="accent"
+                   HorizontalAlignment="Center" VerticalAlignment="Center"/>
+      </Border>
+      <StackPanel Grid.Column="1">
+        <TextBlock Text="ModFolderLauncher" FontSize="22" FontWeight="SemiBold"/>
+        <TextBlock Classes="muted" TextWrapping="Wrap" Margin="0,2,0,0"
+                   Text="Find a folder of mod jars, match an installed loader, and open it in the official Minecraft Launcher."/>
+      </StackPanel>
+    </Grid>
+
+    <Grid Grid.Row="1" ColumnDefinitions="1.05*,1.7*" Margin="0,0,0,14">
+      <StackPanel Margin="0,0,16,0">
+        <TextBlock Text="Mod folder locations" FontWeight="SemiBold"/>
+        <TextBlock Classes="muted" FontSize="12" TextWrapping="Wrap" Margin="0,2,0,6"
+                   Text="Add every folder you want scanned. A parent of many packs, or one pack folder, both work. Packs from all locations show up together."/>
+        <ListBox Name="LocationsList" Height="108" SelectionMode="Multiple"
+                 ToolTip.Tip="Folders to scan. Add as many as you want, on any drive."/>
+        <StackPanel Orientation="Horizontal" Margin="0,8,0,0">
+          <Button Name="AddLocationButton" Content="Add folders" Classes="quiet" Padding="10,6" Margin="0,0,8,0"
+                  Click="AddLocation_Click" ToolTip.Tip="Add one or more mod folder locations. You can press this again."/>
+          <Button Name="RemoveLocationButton" Content="Remove" Classes="quiet" Padding="10,6"
+                  Click="RemoveLocation_Click" ToolTip.Tip="Remove the selected locations. The others stay."/>
+        </StackPanel>
+      </StackPanel>
+
+      <Grid Grid.Column="1" RowDefinitions="Auto,Auto,Auto,Auto,Auto">
+        <TextBlock Name="RamLabel" Text="Default RAM" FontWeight="SemiBold" VerticalAlignment="Center" TextTrimming="CharacterEllipsis"/>
+        <TextBlock Name="RamHint" Grid.Row="1" Classes="muted" FontSize="12" TextWrapping="Wrap" Margin="0,2,0,6"
+                   Text="64 GB. Saved as the default for every folder."/>
+        <Grid Grid.Row="2" ColumnDefinitions="*,Auto,Auto,Auto" Margin="0,0,0,4">
+          <Slider Name="RamSlider" Minimum="2" Maximum="64" TickFrequency="1" IsSnapToTickEnabled="True"
+                  SmallChange="1" LargeChange="1" VerticalAlignment="Center" Margin="0,0,12,0"
+                  PropertyChanged="RamSlider_PropertyChanged"
+                  ToolTip.Tip="Gigabytes of RAM for Minecraft, in steps of 1."/>
+          <TextBox Name="RamBox" Grid.Column="1" Width="72" Height="32" VerticalContentAlignment="Center"
+                   TextAlignment="Right" Margin="0,0,6,0" LostFocus="RamBox_LostFocus" KeyDown="RamBox_KeyDown"
+                   ToolTip.Tip="Whole gigabytes. The slider uses the same value."/>
+          <TextBlock Grid.Column="2" Text="GB" VerticalAlignment="Center" Margin="0,0,10,0"/>
+          <Button Name="UseDefaultButton" Grid.Column="3" Content="Use default" Classes="quiet" Padding="10,6"
+                  Click="UseDefault_Click" ToolTip.Tip="Forget this folder's RAM and use the default."/>
+        </Grid>
+        <TextBlock Name="RamWarning" Grid.Row="3" Classes="warn" FontSize="12" TextWrapping="Wrap" Margin="0,0,0,8" IsVisible="False"/>
+        <Grid Grid.Row="4" ColumnDefinitions="*,10,Auto,10,Auto,10,Auto" Margin="0,0,0,0">
+          <StackPanel>
+            <TextBlock Text="Other Java args" FontSize="12" Margin="0,0,0,4"/>
+            <TextBox Name="JavaArgsBox" Height="32" VerticalContentAlignment="Center"
+                     ToolTip.Tip="Extra JVM arguments. Play writes -Xmx and -Xms from the RAM control and keeps these."/>
+          </StackPanel>
+          <StackPanel Grid.Column="2">
+            <TextBlock Text="Depth" FontSize="12" Margin="0,0,0,4"/>
+            <TextBox Name="DepthBox" Width="72" Height="32" VerticalContentAlignment="Center"/>
+          </StackPanel>
+          <Button Name="ScanButton" Grid.Column="4" Content="Scan" Width="108" Classes="primary"
+                  VerticalAlignment="Bottom" Click="Scan_Click"/>
+        </Grid>
+      </Grid>
+    </Grid>
+
+    <ProgressBar Name="ScanProgress" Grid.Row="2" IsIndeterminate="True" Height="8" Margin="0,0,0,8"
+                 Foreground="#171B18" IsVisible="False"/>
+
+    <Grid Grid.Row="3">
+      <DataGrid Name="PackGrid" AutoGenerateColumns="False" IsReadOnly="True"
+                CanUserReorderColumns="False"
+                SelectionMode="Single" HeadersVisibility="Column" GridLinesVisibility="Horizontal"
+                Background="{StaticResource SurfaceBrush}" DoubleTapped="PackGrid_DoubleTapped"
+                SelectionChanged="PackGrid_SelectionChanged">
+        <DataGrid.Columns>
+          <DataGridTextColumn Header="Name" Binding="{Binding Name}" Width="180"/>
+          <DataGridTextColumn Header="Minecraft" Binding="{Binding Minecraft}" Width="110"/>
+          <DataGridTextColumn Header="Loader" Binding="{Binding Loader}" Width="120"/>
+          <DataGridTextColumn Header="Mods" Binding="{Binding Mods}" Width="70"/>
+          <DataGridTextColumn Header="RAM" Binding="{Binding Ram}" Width="80"/>
+          <DataGridTextColumn Header="Installed" Binding="{Binding Installed}" Width="220"/>
+          <DataGridTextColumn Header="Path" Binding="{Binding FolderPath}" Width="*"/>
+        </DataGrid.Columns>
+      </DataGrid>
+      <TextBlock Name="EmptyText" Text="No mod folders yet. Use Add folders to choose where your packs live."
+                 HorizontalAlignment="Center" VerticalAlignment="Center" IsVisible="False"
+                 TextWrapping="Wrap" Margin="24"/>
+    </Grid>
+
+    <Grid Grid.Row="4" Margin="0,14,0,0" ColumnDefinitions="*,Auto">
+      <StackPanel Margin="0,0,16,0">
+        <TextBlock Name="DetailTitle" Text="No folder selected" FontSize="16" FontWeight="SemiBold"/>
+        <TextBlock Name="DetailBody" TextWrapping="Wrap" Margin="0,4,0,0"/>
+        <StackPanel Name="OptionalPanel" Margin="0,12,0,0" IsVisible="False">
+          <TextBlock Text="Optional mods" FontWeight="SemiBold"/>
+          <ItemsControl Name="OptionalList" Margin="0,6,0,0">
+            <ItemsControl.ItemTemplate>
+              <DataTemplate x:DataType="local:OptionalModChoice">
+                <CheckBox Margin="0,3,8,3" Cursor="Hand"
+                          IsChecked="{Binding IsEnabled}"
+                          IsEnabled="{Binding CanToggle, Mode=OneWay}"
+                          ToolTip.Tip="{Binding RequirementTip}"
+                          Click="OptionalMod_Click"
+                          Content="{Binding DisplayName}"/>
+              </DataTemplate>
+            </ItemsControl.ItemTemplate>
+          </ItemsControl>
+          <TextBlock Classes="muted" FontSize="12" TextWrapping="Wrap" Margin="0,6,0,0"
+                     Text="World-gen mods only affect new chunks; enable before creating a world."/>
+        </StackPanel>
+      </StackPanel>
+      <StackPanel Grid.Column="1" Spacing="0">
+        <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" Margin="0,0,0,8">
+          <Button Name="InstallButton" Content="Install loader" Classes="warn" Margin="0,0,8,0" Click="Install_Click" IsVisible="False"/>
+          <Button Name="ImportButton" Content="Import world" Classes="quiet" Margin="0,0,8,0" Click="Import_Click"/>
+          <Button Name="PlayButton" Content="Play" Width="96" Classes="primary" Click="Play_Click"/>
+        </StackPanel>
+        <TextBlock Name="StatusText" Text="Ready." TextWrapping="Wrap" HorizontalAlignment="Right"/>
+        <TextBlock Name="FooterHint" Classes="muted" FontSize="12" TextWrapping="Wrap" Margin="0,4,0,0" HorizontalAlignment="Right"
+                   Text="Play copies jars into an instance and writes a launcher profile, including the RAM shown above."/>
+      </StackPanel>
+    </Grid>
+  </Grid>
+</Window>

@@ -1,0 +1,16 @@
+bin/
+obj/
+.vs/
+*.user
+*.suo
+*.userosscache
+.idea/
+*.DS_Store
+mac-packages/
+publish-*/
+*.exe
+*.dll
+*.pdb
+*.app/
+nupkg/
+TestResults/

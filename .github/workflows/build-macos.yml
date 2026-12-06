@@ -1,0 +1,23 @@
+name: Build macOS apps
+
+on:
+  push:
+    branches: [main, master]
+  pull_request:
+  workflow_dispatch:
+
+jobs:
+  mac:
+    runs-on: macos-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: "8.0.x"
+      - name: Build Apple Silicon and Intel .app bundles
+        run: bash scripts/build-mac.sh
+      - name: Upload unsigned apps
+        uses: actions/upload-artifact@v4
+        with:
+          name: ModFolderLauncher-macOS
+          path: mac-packages/*.zip
